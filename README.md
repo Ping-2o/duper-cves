@@ -58,17 +58,17 @@ flat `FINDINGS_<NN>_<category>.md` per category, same evidence discipline as win
 
 | File | Category | Advisory CVE lines | Strongest result |
 | --- | --- | --- | --- |
-| `FINDINGS_01_apple_neural_engine.md` | Apple Neural Engine | 113923, 132465 | both ANE fixes proven new; 113923 shape-ranked to tile/surface + liveInParam bounds |
-| `FINDINGS_02_kernel_and_exclaves.md` | Kernel, Secure Exclaves | 9 + 3 | SPTM phys->kv reason enforcement CONFIRMED; PAC bypass (113926) UNMAPPED |
-| `FINDINGS_03_surface_and_video_codecs.md` | AVEVideoEncoder, AppleAVD, IOSurfaceAccelerator | 3 + 1 + 2 | AVE DPB/MCTF overflow CONFIRMED (132485); AVD bounds site CONFIRMED |
-| `FINDINGS_04_amfi_and_sandbox.md` | AMFI, TCC | 132369, 132413 | AMFI launch-type gate PROVEN and CVE CONFIRMED; TCC cache-key/generation family CONFIRMED |
-| `FINDINGS_05_misc_kernel_adjacent.md` | Pro Res, CoreAccessories, IOHIDFamily, IOThunderbolt, SMB, Logging | 7 | Pro Res slice-extent fix PROVEN (132434) |
-| `FINDINGS_06_iosurface_accelerator.md` | IOSurfaceAccelerator | 132377, 145423 | inverted tiled-write extent check PROVEN in AppleM2ScalerCSCDriver; CVE split UNMAPPED |
-| `FINDINGS_07_image_stack.md` | ImageIO, AppleJPEG | 4 + 3 | ImageIO 113882 PROVEN (composite-times bounds, twiddled-data overflow) |
-| `FINDINGS_08_model_io.md` | Model I/O | 12 | glTF accessor overflow (132313) and authored-array index (132314) PROVEN; Ptex overflow under 132436 |
-| `FINDINGS_09_sandbox_and_network.md` | FaceTime, Wi-Fi, Bluetooth, mDNSResponder | 5 | all four CONFIRMED; FaceTime sandbox-escape fix site PROVEN |
-| `FINDINGS_10_media_and_graphics.md` | Compression, ColorSync, CoreGraphics, Compute Graph, CoreMedia, CoreAudio | 12 | Compression 132470 PROVEN; ColorSync 132459 PROVEN |
-| `FINDINGS_11_remaining_parsers.md` | SceneKit, RealityKit, CoreUI, BOM | 12 | SceneKit mesh-element overflow PROVEN; CoreUI CSI bounds CONFIRMED; BOM storage bound PROVEN |
+| [`FINDINGS_01_apple_neural_engine.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_01_apple_neural_engine.md) | Apple Neural Engine | 113923, 132465 | both ANE fixes proven new; 113923 shape-ranked to tile/surface + liveInParam bounds |
+| [`FINDINGS_02_kernel_and_exclaves.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_02_kernel_and_exclaves.md) | Kernel, Secure Exclaves | 9 + 3 | SPTM phys->kv reason enforcement CONFIRMED; PAC bypass (113926) UNMAPPED |
+| [`FINDINGS_03_surface_and_video_codecs.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_03_surface_and_video_codecs.md) | AVEVideoEncoder, AppleAVD, IOSurfaceAccelerator | 3 + 1 + 2 | AVE DPB/MCTF overflow CONFIRMED (132485); AVD bounds site CONFIRMED |
+| [`FINDINGS_04_amfi_and_sandbox.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_04_amfi_and_sandbox.md) | AMFI, TCC | 132369, 132413 | AMFI launch-type gate PROVEN and CVE CONFIRMED; TCC cache-key/generation family CONFIRMED |
+| [`FINDINGS_05_misc_kernel_adjacent.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_05_misc_kernel_adjacent.md) | Pro Res, CoreAccessories, IOHIDFamily, IOThunderbolt, SMB, Logging | 7 | Pro Res slice-extent fix PROVEN (132434) |
+| [`FINDINGS_06_iosurface_accelerator.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_06_iosurface_accelerator.md) | IOSurfaceAccelerator | 132377, 145423 | inverted tiled-write extent check PROVEN in AppleM2ScalerCSCDriver; CVE split UNMAPPED |
+| [`FINDINGS_07_image_stack.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_07_image_stack.md) | ImageIO, AppleJPEG | 4 + 3 | ImageIO 113882 PROVEN (composite-times bounds, twiddled-data overflow) |
+| [`FINDINGS_08_model_io.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_08_model_io.md) | Model I/O | 12 | glTF accessor overflow (132313) and authored-array index (132314) PROVEN; Ptex overflow under 132436 |
+| [`FINDINGS_09_sandbox_and_network.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_09_sandbox_and_network.md) | FaceTime, Wi-Fi, Bluetooth, mDNSResponder | 5 | all four CONFIRMED; FaceTime sandbox-escape fix site PROVEN |
+| [`FINDINGS_10_media_and_graphics.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_10_media_and_graphics.md) | Compression, ColorSync, CoreGraphics, Compute Graph, CoreMedia, CoreAudio | 12 | Compression 132470 PROVEN; ColorSync 132459 PROVEN |
+| [`FINDINGS_11_remaining_parsers.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_11_remaining_parsers.md) | SceneKit, RealityKit, CoreUI, BOM | 12 | SceneKit mesh-element overflow PROVEN; CoreUI CSI bounds CONFIRMED; BOM storage bound PROVEN |
 
 The advisory lists 137 unique CVE lines. The groups above touch about 72 of them, roughly 50
 with a located site or a shape match and 16 explicitly unmapped; WebKit and privacy/logic
