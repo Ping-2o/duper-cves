@@ -11,24 +11,25 @@
 
 When Apple ships a security release, the *diff itself* is a map of admitted bugs: every check
 Apple ADDED between the vulnerable and fixed build marks a bug that was LIVE in the vulnerable
-build. This repository is the result of sweeping the **iOS 27.0 RC → 27.2 RC** window
-(builds **24A435 → 24B115**, iPhone17,5) for the reproducible CVE lines of Apple's advisory
-[149230 — About the security content of iOS 27.2](https://support.apple.com/en-us/149230)
-(released 2026-10-26) — the app-reachable file-parser set and the kernel /
-arbitrary-code-execution set — using that principle.
+build. This repository applies that principle to the iPhone17,5 build line across two windows:
 
-Twelve parallel agent sweeps across three waves — four Tier-1 file-parser component groups,
-four Tier-3 one-CVE hunts (kernel/ACE set), and four remaining-bucket groups (XNU kernel UAF
-cluster, video codec kexts, kext OOB primitives, app userspace parsers). Each group folder's
-`FINDINGS.md` carries the full fix-site localization: **what the check is, where it landed
-(vmaddr), what the vulnerable build did instead (both-side disassembly excerpts), and how the
-missing check is tripped (craft recipe — field, seed format, API).**
+- **iOS 27.0 RC -> 27.2 RC** (24A435 -> 24B115), advisory
+  [149230](https://support.apple.com/en-us/149230), released 2026-10-26. Twelve parallel agent
+  sweeps across three waves (file parsers, kernel/ACE hunts, XNU UAF / video codec kexts /
+  kext OOB / app userspace). Each group folder's `FINDINGS.md` carries the fix-site
+  localization: what the check is, where it landed (vmaddr), what the vulnerable build did
+  instead (both-side disassembly), and how the missing check is tripped (craft recipe).
+  **Headline score: 82 of ~161 advisory CVE lines receipted**, about 45 PROVEN/CONFIRMED at
+  instruction level; WebKit-scoped and privacy/logic lines were excluded by campaign policy.
+- **iOS 27.2 RC -> 27.3** (24B115 -> 24C65), advisory
+  [150141](https://support.apple.com/en-us/150141), released 2026-12-14. Fourteen agent groups
+  plus follow-up passes, one flat `FINDINGS_<NN>_<category>.md` per category with the original
+  reports kept as `EXTRA_<NN>_*.md`. Covers ANE, kernel and Secure Exclaves, AMFI and TCC, the
+  video/surface kexts, ImageIO, Model I/O, audio, sandbox/network and the remaining parsers.
+  **Coverage: 86 of 137 advisory CVE lines touched**, about 67 with a located site or a shape
+  match and 19 explicitly unmapped.
 
-**Headline score: 82 of ~161 advisory CVE lines receipted** — ≈45 PROVEN/CONFIRMED at
-instruction level with both-side receipts; the rest shape-graded pools; every negative result
-recorded honestly with its checked-surface list (Webkit-scoped and privacy/logic lines excluded
-by campaign policy). All of these bugs are live on any device still running iOS 27.0 / 27.0.1.
-
+All of these bugs are live on any device still running a build older than the fix.
 ## The board
 
 | Group                                          | CVEs covered                                                 | Result                                                       |
@@ -69,9 +70,12 @@ flat `FINDINGS_<NN>_<category>.md` per category, same evidence discipline as win
 | [`FINDINGS_09_sandbox_and_network.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_09_sandbox_and_network.md) | FaceTime, Wi-Fi, Bluetooth, mDNSResponder | FaceTime: CVE-2026-132466, CVE-2026-132510; Wi-Fi: CVE-2026-132526; Bluetooth: CVE-2026-113925; mDNSResponder: CVE-2026-113931 | all four CONFIRMED; FaceTime sandbox-escape fix site PROVEN |
 | [`FINDINGS_10_media_and_graphics.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_10_media_and_graphics.md) | Compression, ColorSync, CoreGraphics, Compute Graph, CoreMedia, CoreAudio | Compression: CVE-2026-112411, CVE-2026-132470; ColorSync: CVE-2026-132459; CoreGraphics: CVE-2026-114001, CVE-2026-145398; Compute Graph: CVE-2026-132483; CoreMedia: CVE-2026-132418, CVE-2026-145400; CoreMedia Playback: CVE-2026-132531; CoreAudio: CVE-2026-113920, CVE-2026-132423, CVE-2026-132438 | Compression 132470 PROVEN; ColorSync 132459 PROVEN |
 | [`FINDINGS_11_remaining_parsers.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_11_remaining_parsers.md) | SceneKit, RealityKit, CoreUI, BOM | SceneKit: CVE-2026-113973, CVE-2026-113975, CVE-2026-113977, CVE-2026-132386; RealityKit: CVE-2026-113962, CVE-2026-132305; CoreUI: CVE-2026-132400, CVE-2026-132401, CVE-2026-132403, CVE-2026-132511; BOM: CVE-2026-132524, CVE-2026-132549 | SceneKit mesh-element overflow PROVEN; CoreUI CSI bounds CONFIRMED; BOM storage bound PROVEN |
+| [`FINDINGS_12_audio.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_12_audio.md) | Audio, CoreAudio | Audio: CVE-2026-132349, CVE-2026-132350, CVE-2026-145427; CoreAudio: CVE-2026-113920, CVE-2026-132423 | AudioQueue enqueue capacity gate CONFIRMED (132350); shared-memory partition bounds CONFIRMED (132423) |
+| [`FINDINGS_13_tails.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_13_tails.md) | Always-On Processor, APFS, CoreIO, WebRTC, libxslt | AOP: CVE-2026-132547, CVE-2026-145399; APFS: CVE-2026-113928; CoreIO: CVE-2026-132539; WebRTC: CVE-2026-132513; libxslt: CVE-2026-125350 | APFS index underflow, USB descriptor length, H264 id bounds and xslt cache re-read all CONFIRMED; AOP UNMAPPED (encrypted firmware only) |
+| [`FINDINGS_14_retry_unmapped.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_14_retry_unmapped.md) | Model I/O retry + honest negatives | CVE-2026-145430 CONFIRMED; retried unmapped: CVE-2026-132424, CVE-2026-132426, CVE-2026-132427, CVE-2026-132557, CVE-2026-145387, CVE-2026-132418, CVE-2026-132531, CVE-2026-132508 | ModelIO 32-bit size calc -> 64-bit checked bounds (145430) |
 
-The advisory lists 137 unique CVE lines. The groups above touch about 72 of them, roughly 50
-with a located site or a shape match and 16 explicitly unmapped; WebKit and privacy/logic
+The advisory lists 137 unique CVE lines. The groups above touch about 86 of them, roughly 67
+with a located site or a shape match and 19 explicitly unmapped; WebKit and privacy/logic
 components were left out of scope. CVE attribution from binary shape is not authoritative:
 Apple does not publish which function belongs to which CVE line, so every assignment carries
 its grade and its falsifier in the report.
@@ -91,7 +95,9 @@ Each category keeps its original reports next to the consolidated file:
 - **09**: [SANDBOX_NETWORK](27_2_24B115_vs_27_3_24C65/EXTRA_09_SANDBOX_NETWORK.md)
 - **10**: [MEDIA_GRAPHICS](27_2_24B115_vs_27_3_24C65/EXTRA_10_MEDIA_GRAPHICS.md)
 - **11**: [REMAINING_PARSERS](27_2_24B115_vs_27_3_24C65/EXTRA_11_REMAINING_PARSERS.md)
-
+- **12**: [AUDIO](27_2_24B115_vs_27_3_24C65/EXTRA_12_AUDIO.md)
+- **13**: [MISC_TAILS](27_2_24B115_vs_27_3_24C65/EXTRA_13_MISC_TAILS.md)
+- **14**: [RETRY_UNMAPPED](27_2_24B115_vs_27_3_24C65/EXTRA_14_RETRY_UNMAPPED.md)
 ## What is deliberately NOT in this repo
 
 This repo ships **analysis only**: this README and the group `FINDINGS` documents.
@@ -139,7 +145,8 @@ README.md                        this file
 
 ## Method (so you can verify any claim)
 
-1. Obtain the two iPhone17,5 builds: iOS 27.0 RC (24A435) and iOS 27.2 RC (24B115).
+1. Obtain the iPhone17,5 builds you want to diff: iOS 27.0 RC (24A435), 27.2 RC (24B115) and
+   27.3 (24C65) for the two windows in this repository.
 2. The vulnerable-side dylibs/kexts are in each device's dyld shared cache; both are
    extractable with [ipsw](https://github.com/blacktop/ipsw):
    ```
