@@ -58,17 +58,17 @@ flat `FINDINGS_<NN>_<category>.md` per category, same evidence discipline as win
 
 | File | Category | Advisory CVE lines | Strongest result |
 | --- | --- | --- | --- |
-| [`FINDINGS_01_apple_neural_engine.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_01_apple_neural_engine.md) | Apple Neural Engine | 113923, 132465 | both ANE fixes proven new; 113923 shape-ranked to tile/surface + liveInParam bounds |
-| [`FINDINGS_02_kernel_and_exclaves.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_02_kernel_and_exclaves.md) | Kernel, Secure Exclaves | 9 + 3 | SPTM phys->kv reason enforcement CONFIRMED; PAC bypass (113926) UNMAPPED |
-| [`FINDINGS_03_surface_and_video_codecs.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_03_surface_and_video_codecs.md) | AVEVideoEncoder, AppleAVD, IOSurfaceAccelerator | 3 + 1 + 2 | AVE DPB/MCTF overflow CONFIRMED (132485); AVD bounds site CONFIRMED |
-| [`FINDINGS_04_amfi_and_sandbox.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_04_amfi_and_sandbox.md) | AMFI, TCC | 132369, 132413 | AMFI launch-type gate PROVEN and CVE CONFIRMED; TCC cache-key/generation family CONFIRMED |
-| [`FINDINGS_05_misc_kernel_adjacent.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_05_misc_kernel_adjacent.md) | Pro Res, CoreAccessories, IOHIDFamily, IOThunderbolt, SMB, Logging | 7 | Pro Res slice-extent fix PROVEN (132434) |
-| [`FINDINGS_06_iosurface_accelerator.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_06_iosurface_accelerator.md) | IOSurfaceAccelerator | 132377, 145423 | inverted tiled-write extent check PROVEN in AppleM2ScalerCSCDriver; CVE split UNMAPPED |
-| [`FINDINGS_07_image_stack.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_07_image_stack.md) | ImageIO, AppleJPEG | 4 + 3 | ImageIO 113882 PROVEN (composite-times bounds, twiddled-data overflow) |
-| [`FINDINGS_08_model_io.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_08_model_io.md) | Model I/O | 12 | glTF accessor overflow (132313) and authored-array index (132314) PROVEN; Ptex overflow under 132436 |
-| [`FINDINGS_09_sandbox_and_network.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_09_sandbox_and_network.md) | FaceTime, Wi-Fi, Bluetooth, mDNSResponder | 5 | all four CONFIRMED; FaceTime sandbox-escape fix site PROVEN |
-| [`FINDINGS_10_media_and_graphics.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_10_media_and_graphics.md) | Compression, ColorSync, CoreGraphics, Compute Graph, CoreMedia, CoreAudio | 12 | Compression 132470 PROVEN; ColorSync 132459 PROVEN |
-| [`FINDINGS_11_remaining_parsers.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_11_remaining_parsers.md) | SceneKit, RealityKit, CoreUI, BOM | 12 | SceneKit mesh-element overflow PROVEN; CoreUI CSI bounds CONFIRMED; BOM storage bound PROVEN |
+| [`FINDINGS_01_apple_neural_engine.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_01_apple_neural_engine.md) | Apple Neural Engine | CVE-2026-113923, CVE-2026-132465 | both ANE fixes proven new; 113923 shape-ranked to tile/surface + liveInParam bounds |
+| [`FINDINGS_02_kernel_and_exclaves.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_02_kernel_and_exclaves.md) | Kernel, Secure Exclaves | Kernel: CVE-2026-113926, CVE-2026-132409, CVE-2026-132416, CVE-2026-132439, CVE-2026-132460, CVE-2026-132463, CVE-2026-132534, CVE-2026-132537, CVE-2026-145403; Secure Exclaves: CVE-2026-145396, CVE-2026-145402, CVE-2026-145421 | SPTM phys->kv reason enforcement CONFIRMED; PAC bypass (113926) UNMAPPED |
+| [`FINDINGS_03_surface_and_video_codecs.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_03_surface_and_video_codecs.md) | AVEVideoEncoder, AppleAVD, IOSurfaceAccelerator | AVEVideoEncoder: CVE-2026-132485, CVE-2026-132490, CVE-2026-145426; AppleAVD: CVE-2026-145441; IOSurfaceAccelerator: CVE-2026-132377, CVE-2026-145423 | AVE DPB/MCTF overflow CONFIRMED (132485); AVD bounds site CONFIRMED |
+| [`FINDINGS_04_amfi_and_sandbox.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_04_amfi_and_sandbox.md) | AMFI, TCC | AMFI: CVE-2026-132369; TCC: CVE-2026-132413 | AMFI launch-type gate PROVEN and CVE CONFIRMED; TCC cache-key/generation family CONFIRMED |
+| [`FINDINGS_05_misc_kernel_adjacent.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_05_misc_kernel_adjacent.md) | Pro Res, CoreAccessories, IOHIDFamily, IOThunderbolt, SMB, Logging | Pro Res: CVE-2026-132434; CoreAccessories: CVE-2026-132467; IOHIDFamily: CVE-2026-113927; IOThunderboltFamily: CVE-2026-132555; SMB: CVE-2026-132557, CVE-2026-145387; Logging: CVE-2026-132508 | Pro Res slice-extent fix PROVEN (132434) |
+| [`FINDINGS_06_iosurface_accelerator.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_06_iosurface_accelerator.md) | IOSurfaceAccelerator | CVE-2026-132377, CVE-2026-145423 | inverted tiled-write extent check PROVEN in AppleM2ScalerCSCDriver; CVE split UNMAPPED |
+| [`FINDINGS_07_image_stack.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_07_image_stack.md) | ImageIO, AppleJPEG | ImageIO: CVE-2026-113882, CVE-2026-132442, CVE-2026-132530, CVE-2026-132546; AppleJPEG: CVE-2026-132424, CVE-2026-132426, CVE-2026-132427 | ImageIO 113882 PROVEN (composite-times bounds, twiddled-data overflow) |
+| [`FINDINGS_08_model_io.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_08_model_io.md) | Model I/O | CVE-2026-113893, CVE-2026-113959, CVE-2026-113999, CVE-2026-132313, CVE-2026-132314, CVE-2026-132323, CVE-2026-132330, CVE-2026-132436, CVE-2026-132551, CVE-2026-132552, CVE-2026-132553, CVE-2026-145430 | glTF accessor overflow (132313) and authored-array index (132314) PROVEN; Ptex overflow under 132436 |
+| [`FINDINGS_09_sandbox_and_network.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_09_sandbox_and_network.md) | FaceTime, Wi-Fi, Bluetooth, mDNSResponder | FaceTime: CVE-2026-132466, CVE-2026-132510; Wi-Fi: CVE-2026-132526; Bluetooth: CVE-2026-113925; mDNSResponder: CVE-2026-113931 | all four CONFIRMED; FaceTime sandbox-escape fix site PROVEN |
+| [`FINDINGS_10_media_and_graphics.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_10_media_and_graphics.md) | Compression, ColorSync, CoreGraphics, Compute Graph, CoreMedia, CoreAudio | Compression: CVE-2026-112411, CVE-2026-132470; ColorSync: CVE-2026-132459; CoreGraphics: CVE-2026-114001, CVE-2026-145398; Compute Graph: CVE-2026-132483; CoreMedia: CVE-2026-132418, CVE-2026-145400; CoreMedia Playback: CVE-2026-132531; CoreAudio: CVE-2026-113920, CVE-2026-132423, CVE-2026-132438 | Compression 132470 PROVEN; ColorSync 132459 PROVEN |
+| [`FINDINGS_11_remaining_parsers.md`](27_2_24B115_vs_27_3_24C65/FINDINGS_11_remaining_parsers.md) | SceneKit, RealityKit, CoreUI, BOM | SceneKit: CVE-2026-113973, CVE-2026-113975, CVE-2026-113977, CVE-2026-132386; RealityKit: CVE-2026-113962, CVE-2026-132305; CoreUI: CVE-2026-132400, CVE-2026-132401, CVE-2026-132403, CVE-2026-132511; BOM: CVE-2026-132524, CVE-2026-132549 | SceneKit mesh-element overflow PROVEN; CoreUI CSI bounds CONFIRMED; BOM storage bound PROVEN |
 
 The advisory lists 137 unique CVE lines. The groups above touch about 72 of them, roughly 50
 with a located site or a shape match and 16 explicitly unmapped; WebKit and privacy/logic
@@ -153,42 +153,6 @@ README.md                        this file
    absent in 24A435 — every headline receipt in this repo was spot-checked that way).
 4. Tripping the missing check on a vulnerable device produces the crash; the fixed build
    refuses with the new error string. That pair — not a crash alone — is a proven live bug.
-
-## The credit engine — unfixed sibling candidates (new bugs, ours to report)
-
-The same diffs also expose checks Apple did **not** add around the parsed fields it just fixed.
-The strongest candidates for new, creditable reports (all recorded in the group FINDINGS.md):
-
-1. **libarchive RockRidge relocation-cycle infinite loop** — upstream fixed it
-   (`d14de384fcc6`, Sept 2026); Apple did NOT take the commit → believed live on iOS 27.0
-   **and current 27.2**. Same for the RR CE sign-extension fix (`00718a07bf9e`).
-2. **HOA `mNumHOAcoeffs4SC[i]` per-subband counts** — Apple bounded the aggregate but not the
-   per-SC indices its own log calls invalid.
-3. **25 `_APPx::writeToStream` siblings** with the same unclamped (offset,length) emit path.
-4. **SceneKit variable-length plist consumers** — the count-pinning fix skipped them.
-5. LPAnimatedImageTranscoder unguarded frame fields; vImage Deepmap2 encoder-side asymmetries;
-   CoreText GDEF AttachList offset-chase; libusd gcl decode path; ColorSync's new-in-27.2
-   ISO-5 parsers; a possible 20-vs-40-byte capacity-math asymmetry in Apple's own fixed
-   ImmersiveRenderer V1 gate.
-6. **IOHIDFamily caps-table lookups — Apple fixed 2 of 6 sites and left 4 unguarded in BOTH
-   builds** (two of them live in the same parse driver, performing the identical double-lookup
-   with unchecked record indices). Believed live on iOS 27.0 **and current 27.2**.
-7. AppleFSCompression chunk-table sizes still trusted even post-fix (a short-covering table may
-   pass every 27.2 gate); compress-side accounting asymmetry (can an interrupted CompressFile
-   write tables claiming more than it stored?).
-8. USB `dwNtbInMaxSize=0` → pool-depth `udiv` unguarded in both builds; `wNdpInDivisor`
-   unchecked at cache.
-9. CoreMedia `hevcbridgeParseVDRRPUDataPayload` +104B unreconstructed rewrite; writer-side
-   re-serializers of corrupted counts; the unchanged AV1-DOVI T.35 path feeding the same parser.
-10. **AudioCodecs `AppendInputData` override census** — 11 decoders show no pre-bl compare at
-    heuristic grade; instruction-level audit is the cheap follow-up.
-11. **The five MCTF/LRME FIG keys** (encoder plugin) — setters instruction-identical in both
-    builds, no assert in either kext: believed live on current 27.2.
-12. kern_exit `faults_idx` — its bound assert is compiled out (data-only) in BOTH builds.
-13. livefiles_hfs per-record offset walk ungated in both builds; ANE deeper callee behind the
-    single new gate; GPT LBA×blocksize unbounded; IOSurface flush-under-lock.
-14. Calendar attachment re-archive WRITER unfixed; SBIconStateArchiver iTunes converters;
-    RealityKit `uint32Spans` trap-reachability open.
 
 ## Ethics
 
