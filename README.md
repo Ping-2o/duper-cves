@@ -76,6 +76,22 @@ components were left out of scope. CVE attribution from binary shape is not auth
 Apple does not publish which function belongs to which CVE line, so every assignment carries
 its grade and its falsifier in the report.
 
+### Original agent reports
+
+Each category keeps its original reports next to the consolidated file:
+
+- **01**: [CVE_RESOLUTION](27_2_24B115_vs_27_3_24C65/EXTRA_01_CVE_RESOLUTION.md), [GROUP_FINDINGS](27_2_24B115_vs_27_3_24C65/EXTRA_01_GROUP_FINDINGS.md)
+- **02**: [EXCLAVES_DEEP](27_2_24B115_vs_27_3_24C65/EXTRA_02_EXCLAVES_DEEP.md), [GROUP_FINDINGS](27_2_24B115_vs_27_3_24C65/EXTRA_02_GROUP_FINDINGS.md), [KERNEL_UAF_CLUSTER](27_2_24B115_vs_27_3_24C65/EXTRA_02_KERNEL_UAF_CLUSTER.md), [PAC_BYPASS_113926](27_2_24B115_vs_27_3_24C65/EXTRA_02_PAC_BYPASS_113926.md)
+- **03**: [GROUP_FINDINGS](27_2_24B115_vs_27_3_24C65/EXTRA_03_GROUP_FINDINGS.md)
+- **04**: [AMFI_132369](27_2_24B115_vs_27_3_24C65/EXTRA_04_AMFI_132369.md), [TCC_132413](27_2_24B115_vs_27_3_24C65/EXTRA_04_TCC_132413.md)
+- **05**: [MISC_KERNEL](27_2_24B115_vs_27_3_24C65/EXTRA_05_MISC_KERNEL.md)
+- **06**: [IOSURFACE_ACCEL](27_2_24B115_vs_27_3_24C65/EXTRA_06_IOSURFACE_ACCEL.md)
+- **07**: [IMAGE_STACK](27_2_24B115_vs_27_3_24C65/EXTRA_07_IMAGE_STACK.md)
+- **08**: [MODEL_IO](27_2_24B115_vs_27_3_24C65/EXTRA_08_MODEL_IO.md)
+- **09**: [SANDBOX_NETWORK](27_2_24B115_vs_27_3_24C65/EXTRA_09_SANDBOX_NETWORK.md)
+- **10**: [MEDIA_GRAPHICS](27_2_24B115_vs_27_3_24C65/EXTRA_10_MEDIA_GRAPHICS.md)
+- **11**: [REMAINING_PARSERS](27_2_24B115_vs_27_3_24C65/EXTRA_11_REMAINING_PARSERS.md)
+
 ## What is deliberately NOT in this repo
 
 This repo ships **analysis only**: this README and the group `FINDINGS` documents.
