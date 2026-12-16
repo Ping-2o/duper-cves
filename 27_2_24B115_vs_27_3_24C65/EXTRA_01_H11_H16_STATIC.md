@@ -252,6 +252,88 @@ adds the tile offset to the IOVA and DMAs it, and that IOVA allocations are adja
 is a free-list allocator). Verdict: **KRW is plausible (SHAPE), DoS/fault is the guaranteed
 outcome.** A stronger verdict needs the ANE firmware's descriptor format (not in these binaries).
 
+## 7. Command ring and +0x58 source
+
+### 7a. The H11 command-submission path (named)
+
+Searched with `find_function contains` on `CommandChannel`, `enqueue`, `FirmwareCommand`,
+`submit`. The command-ring family in `com.apple.driver.AppleH11ANEInterface`:
+
+| H11 symbol | address |
+|---|---|
+| `ANEChannel::enqueueMessage` | 0xfffffe00094143d0 |
+| `ANECommandChannel::enqueueFirmwareCommand(ANEFirmwareCommand const&, ANEFirmwareCommandState&)` | 0xfffffe0009430238 |
+| `ANECommandChannelMessage::ANECommandChannelMessage` | 0xfffffe000942fd74 |
+| `ANEHWDevice::createFirmwareCommandBuffer(uint32_t)` | 0xfffffe000943db44 |
+| `ANEFirmwareCommandBuffer::ANEFirmwareCommandBuffer(DeviceMemoryManager*, ANESharedMemorySurfaceParams*, unsigned int)` | 0xfffffe000943aed0 |
+| `ANEHWDevice::aneCmdSend(ANEFirmwareCommand const&)` | 0xfffffe000943d654 |
+| `ANEHWDevice::aneFirmwareCommandSend(...)` | 0xfffffe000944a14c |
+| `ANEFirmwareManager::sendSetupCmd` / `sendProcedureCallCmd` / `sendProcedureCallCachedCmd` / `sendCacheRequestTriggerCmd` / `setMCacheDSIDs` / `ANEHWDevice::ANE_InitFirmwareConfiguration` | 0xfffffe000943d888 / 0xfffffe000943eab8 / 0xfffffe000943ec9c / 0xfffffe000943eff0 / 0xfffffe0009440994 / 0xfffffe000944133c |
+
+`ANECommandChannel::enqueueFirmwareCommand` @ `0xfffffe0009430238` wraps the firmware command in
+an `ANECommandChannelMessage` (`_Znwm(0x88)`), checks `cmd[0x18] == channel->field_80` (a pipe/queue
+id) and enqueues it (`ANEChannel::enqueueMessage`) - it does not itself fill the shared-memory
+descriptor.
+
+### 7b. The shared-memory command buffer layout (H11, named)
+
+`ANEFirmwareCommandBuffer::ANEFirmwareCommandBuffer` @ `0xfffffe000943aed0` (reached from
+`ANEHWDevice::createFirmwareCommandBuffer` @ `0xfffffe000943db44`, `_Znwm(0x38)`):
+
+```
+x0->field_0  = 0;                       // +0x00 buffer VA  (later x2[7] + allocIndex)
+x0->field_8  = x3;                      // +0x08 SIZE (32-bit)
+x0->field_c  = 0;                       // +0x0c allocation index
+x0->field_10 = x1;                      // +0x10 DeviceMemoryManager*
+x0->field_18 = 0;
+if (x1 == 0 || x2 == 0 || (uint32_t)x3 == 0) return;
+int32_t v1 = DeviceMemoryManager::Allocate(x1, x3);
+if (v1 == 0xffffffff) return;
+x0->field_c = v1;
+void *v2 = x2[7] + v1;
+x0->field_0 = v2;
+bzero(v2, (uint32_t)x3);                // the firmware-visible buffer is zeroed
+```
+
+So the size field of the command buffer is at **+0x08**, and the buffer is zeroed on allocation.
+
+### 7c. Where the size comes from, and app influence
+
+The size is `x3`, supplied by `ANEHWDevice::createFirmwareCommandBuffer(uint32_t)`, whose six
+callers are all firmware-management commands (7a): `sendSetupCmd`,
+`sendProcedureCallCmd`, `sendProcedureCallCachedCmd`, `sendCacheRequestTriggerCmd`,
+`setMCacheDSIDs`, `ANE_InitFirmwareConfiguration`. These are kernel-side command payload sizes
+(the `sCSneCmd*` structs, e.g. `sCSneCmdProcedureCall`, `sCSneCmdProcedureCallCacheRequestCommon`,
+`sCSneCmdIpcEndpointInfoSet2`, `sCSneCmdInitSharedEventsInfo`), not a user request or the
+program image. **No app-controlled size reaches this field in the path examined.**
+
+### 7d. +0x58
+
+I did **not** find a `+0x58` field in the command path. The functions decompiled
+(`enqueueFirmwareCommand`, `createFirmwareCommandBuffer`, the `ANEFirmwareCommandBuffer`
+constructor, `ANECommandChannelMessage` ctor, `aneCmdSend`, `aneFirmwareCommandSend`,
+`sendSetupCmd`, `rtbuddyEndpointSendMessage`) access the buffer at `+0x00/+0x08/+0x0c/+0x10`.
+The only `+0x58` occurrences are stack slots (`sp - 0x58`, a `std::function` object) and
+`x0[0x58]`-style device fields, not a `pBuf->size`.
+
+The one consistent explanation for "the firmware reads cmd+0x58 as pBuf->size": `cmd` is an
+enclosing command struct in which the `ANEFirmwareCommandBuffer` sits at `cmd+0x50`, so
+`cmd+0x58 == buffer+0x08 == size`. I could not find that enclosing struct definition to confirm
+the embedding offset - **this remains unresolved**, and the recovered, proven layout is the
+`ANEFirmwareCommandBuffer` one in 7b.
+
+### 7e. H16 mapping
+
+Not established. The H16 kext is stripped, and none of the H11 command-path functions has a
+distinctive CString anchor that can be matched in H16 within this run (the H16 `ANEClientResource::create`
+mapping worked because its log strings were unique). The H16 binaries are available under
+`<home>/zword/samples/h11h16/H16ANE_*`; a follow-up could anchor on the
+`sCSneCmd*` firmware struct sizes in `__const` or on the RTKit mailbox code.
+
+Grades: H11 command-path symbols and buffer layout **PROVEN**; size source **CONFIRMED**
+(six named callers); app-controllability **negative in the examined path**; `+0x58` embedding
+**UNRESOLVED**; H16 counterpart **UNMAPPED**.
+
 ## Grades
 
 | Item | Grade |

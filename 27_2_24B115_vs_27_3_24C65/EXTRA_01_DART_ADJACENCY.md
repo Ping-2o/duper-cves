@@ -15,10 +15,10 @@ spill lands on a chosen neighbour at runtime.
 
 ## 1. Method and artifacts
 
-Working dir `/private/var/folders/bf/.../T/opencode/dart_adj/`, my own zword store (`./.zword`).
+Working dir `<workdir>`, my own zword store (`./.zword`).
 
 - 27.0 kernelcache: `<firmware>/24A435__iPhone17,5/kernelcache.release.iPhone17,5`
-- 27.3 kernelcache: `/private/var/folders/bf/.../T/opencode/ios273/24C65__iPhone17,5/kernelcache.release.iPhone17,5`
+- 27.3 kernelcache: `<workdir>`
 - Both are raw arm64e Mach-O (no decode needed).
 - `ipsw kernel extract <kc> com.apple.driver.AppleH16ANEInterface -o h16_{270,273}`.
 - zword: `find-string`, `decompile`, `diff`, `kernel --view names`.
@@ -182,7 +182,7 @@ neighbour layout. It is **not** refuted: nothing static prevents it.
 
 ## 9. Artifacts (session-local, not in the repo)
 
-Under `/private/var/folders/bf/.../T/opencode/dart_adj/`: `h16_270/`, `h16_273/` (extracted ANE
+Under `<workdir>`: `h16_270/`, `h16_273/` (extracted ANE
 kexts), `diff_270_273.json`, `pair_tile.json`, `pair_sharedmap.json`, `decomp_270_tile.txt`,
 `decomp_273_tile.txt`, `dart_shared_map.txt`, `dart_shared_init.txt`, `shared_alloc.txt`,
 `iovm_names.json`, and the zword store `.zword/`.

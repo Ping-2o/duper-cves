@@ -531,3 +531,222 @@ length field.
 Falsifier: if the runtime callback only logs or compares the value, the family demotes to
 132465. If it stores it into a field later used as a length, the family promotes to CONFIRMED
 for 113923.
+
+---
+
+## 11. U4 and U5, and one more angle on the §10 callback
+
+### 11.1 U4a — ANECompiler const-symbol bounds (`ZinIrConstManager::BuildConstTensorSection`)
+
+**27.3:** `0x1ad8f1d48`; `.cold.2` @ `0x1add7d394` logs
+`"Const symbol %s names bytes outside its procedure's buffer"`. The check bounds a const
+symbol's byte range against the procedure's buffer before the symbol is placed in the const
+tensor section.
+
+**27.2 counterpart:** none by that name. `nm -a 272/ANECompiler | grep BuildConstTensorSection`
+is empty; the only `BuildConst*` symbol is `KernelAndConstTensorFunctionBuilder::BuildConstTensorRasterFunc`.
+The caller exists in both (`ZinIrConstManager::BuildMachO`: 27.2 `0x1ad17d5e8` → 27.3
+`0x1ad8f19ec`), and in 27.3 it calls the new function at `0x1ad8f1c58`. So in 27.2 the
+const-tensor placement was inline in `BuildMachO`, but the check condition could not be pinned
+in a bounded pass (the assert block is merged and the 27.2 inline body is large). No both-side
+receipt is claimed.
+
+**What is bounded:** a const tensor's `offset + size` against the procedure buffer. Source of
+the value: the compiled program's const section (model/program image, i.e. attacker-influenced
+through the compiled model). Guarded access: the const-tensor placement / memcpy into the
+mutable program section.
+
+**Kernel consumer:** not traced. The const section is embedded in the program submitted to
+ANEDriver, but no selector/struct offset was pinned for it (same limitation as §9.2).
+
+**Grade: UNMAPPED** (check is real, pre-fix side not pinned).
+
+### 11.2 U4b — palette-LUT 32-bit offset check
+
+**27.3:** `"PaletteLutBaseAddr offset exceeds 32 bits"` is referenced from
+`ZinAneTd<19>::HandleCustomCodegen` @ `0x1ad48e6f4` (site `0x1ad48ef48`; the assert is at
+`0x1ad48ef4c`), and from the `<20>`, `<24>`, `<26>` instantiations (`0x1ad49ab4c`,
+`0x1ad4a7174`, `0x1ad4b3590`).
+
+**27.2:** the same function exists (`0x1acd207a0`) but the string is absent
+(`strings -a 272/ANECompiler | grep "exceeds 32 bits"` is empty). 27.2 does have the sibling
+check `"Incorrect alignment for PaletteLutBaseAddrLo offset"`.
+
+**What is bounded:** the 64-bit palette-LUT base-address offset before it is narrowed to 32
+bits. The value comes from the compiled kernel's LUT symbol placement (program image). The
+guarded access is the field write of the narrowed address used by the codegen.
+
+**Caveat:** the assert block is shared with unrelated asserts (the block entered by
+`b.ne 0x1ad48ef20` after `cmp w8, #0x81`), so the exact compare guarding this assert could not
+be isolated; the check's existence and its 32-bit-narrowing subject are from the string and its
+call site, not from a pinned branch receipt.
+
+**Kernel consumer:** the LUT address is part of the ANE program; not traced to a kext consumer.
+
+**Grade: UNMAPPED** (single-side string receipt; no pinned condition).
+
+### 11.3 U5 — ParavirtualizedANE staged-transfer manifest entry count
+
+**27.3:** `-[_ANEVirtualPlatformClient beginStagedTransferWithManifest:publishedDirectory:uuid:]`
+@ `0x2a43f4e24`; `.cold.5` @ `0x2a4405780` logs `"%@: ERROR manifest entryCount=%lu out of range"`.
+The function is new (not found by name in 27.2) and belongs to a new staging subsystem
+(`_ANEAssetStagingState` with `expectedFileSizes`, `receivedByteCounts`, `fileDigests`,
+`isComplete`, `publishStagedAssetForUUID:`, …).
+
+**27.2 counterpart:** the manifest handling was inside
+`-[_ANEVirtualPlatformClient assetReceivedFromGuest:]` (`0x29e2f4ecc` → 27.3 `0x2a43f67a0`,
+237 → 722 pseudocode lines). That is a subsystem rewrite, not a check added to existing code;
+a both-side receipt of "check absent → present" cannot be isolated from the rewrite.
+
+**What is bounded:** the number of entries in the guest-supplied asset manifest against a
+fixed manifest limit before the entries are iterated. Source: the guest (virtualized host)
+manifest dictionary. Guarded access: the per-entry loop / dictionary lookup (an array-bound
+style guard, not a memcpy length).
+
+**Kernel consumer:** none in `AppleH16ANEInterface`; this is the host-side virtualization
+client in the guest, not the ANE driver path.
+
+**Grade: UNMAPPED** (new feature with a built-in check; no pre-fix counterpart).
+
+### 11.4 One more angle on the §10 callback: match vtable slots to constructors
+
+Attempted as suggested. The decoded `__AUTH_CONST` groups are vtables; constructors install
+`vptr = group_start + 8` (verified: `RtBinaryExpressionOperationDescription` vtable symbol
+`0x26e0ac268`, group `0x26e0ac270`, constructor store `0x26e0ac278`). Matching every group
+against every vptr-install store associates each vtable with its constructor, but the
+constructors are unnamed and the class with slots `+0x18` (get operand value) / `+0x20` (consume
+result) cannot be told apart from the other 252 groups: no group has a slot `+0x20` whose
+decompilation stores its third argument into the object named by its second.
+
+An additional observation: `RtContext` may not even be defined in ANEServices. If the object is
+created by the ANE daemon (aned) or by AppleNeuralEngine and passed in, its vtable lives in that
+other image, which would explain why nothing in ANEServices' `__AUTH_CONST` matches. That
+hypothesis is untested.
+
+### 11.5 Final ANE CVE fit after §11
+
+| CVE | best evidence | grade |
+|---|---|---|
+| **CVE-2026-132465** (OOB write → termination) | kernel tile/plane/surface family (`01_apple_neural_engine`), plus userspace U2/U3 rejection paths | **SHAPE** (fix proven, write not proven) |
+| **CVE-2026-113923** (OOB write → corrupt kernel memory) | U1: kernel and userspace copies wrap in 27.2, reject in 27.3; value crosses into the kernel program object | **SHAPE** (consumer callback unresolved) |
+
+**113923 did not move.** U4 and U5 added no mapping (both UNMAPPED), and the callback angle was
+inconclusive, so the family stays where §10 left it: the fix is PROVEN on both sides, the OOB
+consumer is not. Nothing in this pass demotes the family either; the 27.3 rejection paths are
+consistent with both CVE wordings.
+
+---
+
+## 12. Testing the hypothesis: is `RtContext` constructed outside ANEServices?
+
+**Result: no evidence for the hypothesis, and the callback still could not be resolved.
+`aned` is not available in the artifacts on hand, so the search stops here as instructed.**
+
+### 12.1 Search for `RtContext` across the ANE userspace images
+
+`nm -a <image> | grep -c RtContext` and `strings -a <image> | grep -c RtContext`, both builds
+(27.2 `24B115`, 27.3 `24C65`) unless noted:
+
+| image | symbols | strings |
+|---|---|---|
+| **ANEServices** | **16** | **4** |
+| AppleNeuralEngine | 0 | 0 |
+| ANECompiler | 0 | 0 |
+| Espresso | 0 | 0 |
+| CoreML | 0 | 0 |
+| MilAneflow | 0 | 0 |
+| ParavirtualizedANE | 0 | 0 |
+| DANECPWrapper | 0 | 0 |
+| ANEClientSignals | 0 | 0 |
+| MLModelAsset / MLModelCache | 0 | 0 |
+| libORTools.dylib | 0 | 0 |
+| NeuralNetworks (27.3 only, extracted for this check) | 0 | 0 |
+
+The only `RtContext` occurrences in the whole ANE userspace stack are the four Visit functions
+in ANEServices (`VisitAnyOp`, `VisitBinaryExpressionOp`, `VisitRangeExpressionOp`,
+`ZinComputeProgramEvalExpressionNode`). No other image mentions the type.
+
+### 12.2 `aned`
+
+Not obtainable: `/usr/libexec/aned` was not found under
+`<firmware>` (bounded `find`), `rootfs_24A435` is a 628 KB
+partial tree, and `rootfs_24A435_full` is the IPSW extraction (Firmware plus an encrypted root
+filesystem AEA dmg), not a mounted rootfs. The dyld cache does not carry executables.
+
+### 12.3 Additional test: does `EvalExpressionNode` appear in any decoded vtable?
+
+Decoded pointer slots: `__DATA_CONST` (27.3, 1499 slots) and `__AUTH_CONST` (27.3, 1356 slots).
+None of `ZinComputeProgramEvalExpressionNode` (`0x257f384f0`), `VisitAnyOp` (`0x257f3861c`) or
+`VisitBinaryExpressionOp` (`0x257f3889c`) appears in any slot. So no vtable in those two
+segments references the expression visitor. If `RtContext`'s vtable exists at all, it is either
+in writable `__DATA`/`__DATA_DIRTY` (not exhaustively scanned) or is installed at runtime, or
+the object comes from another process.
+
+### 12.4 Slot `+0x20` target and what `value` becomes
+
+Not resolved. Unchanged from §10: `value` is the overflow-checked result of the U1 arithmetic
+over two expression operands; it is passed as the third argument of a virtual call on
+`RtContext`. No descriptor field, size, count or offset was proven for it.
+
+### 12.5 Did 113923 move?
+
+No. CVE-2026-113923 stays **SHAPE**: the wrap→reject fix is PROVEN on both userspace and
+kernel sides, but the OOB consumer is not. CVE-2026-132465 remains the defensible floor
+(rejection/termination shape).
+
+Searched surface, in summary: every ANE-related dyld image in both builds; `__DATA_CONST` and
+`__AUTH_CONST` pointer tables; symbol/string indexes; the kernel kext's own copy of the
+deserializer. Not searched: writable `__DATA`/`__DATA_DIRTY` pointer tables, `aned` (unavailable),
+and runtime state on device.
+
+---
+
+## 13. zword MCP retry on the `RtContext[0x20]` callback
+
+**Result: no vtable and no constructor found. The callback target stays unresolved.**
+
+Tool: the zword MCP (`tools.zword`) in this session, on the ANEServices images from both caches.
+The MCP is confined to its import root, so the extracted images were copied to
+`<home>/zword/samples/ane_{272,273}/` and queried there.
+
+### 13.1 What the MCP returned
+
+- `find_function` with `name: "RtContext", contains: true` (27.3): only the four Visit
+  functions and `ZinRtProcedureGraphUtil::RtGraphParseTable` / `...Get*SizeInTable` - i.e. the
+  same 16 symbols already known. No constructor, no class method.
+- `xrefs` on `ZinComputeProgramEvalExpressionNode` (`0x257f384f0`): **0 references**.
+- `xrefs` on `VisitAnyOp` (`0x257f3861c`): 5 call references, all from the Visit functions and
+  `EvalExpressionNode` itself.
+- `xrefs` on `VisitBinaryExpressionOp` (`0x257f3889c`): 1 call, from `VisitAnyOp` `0x257f3872c`.
+- `xrefs` on `ZinRtProcedureGraphUtil::RtGraphParseTable` (`0x257f4c434`): **0 references**.
+- `read_class` for `class: "RtContext"`: `not_found` (`"No class named RtContext"`). The same
+  tool also returns `not_found` for the known
+  `RtBinaryExpressionOperationDescription` and for its vtable addresses
+  (`0x26e0ac268`, `0x26e0ac278`), because the class index needs a sweep and the MCP surface in
+  this session exposes no sweep controls (`start_sweep` is not among the callable tools).
+
+Preparing the CLI index (`zword prepare`) on the same image did not change the xref result:
+the reference index stays partial because function discovery does not reach every executable
+byte, and both `EvalExpressionNode` and `RtGraphParseTable` remain unreferenced inside the image.
+
+### 13.2 Interpretation
+
+The two functions that take `RtContext*` and are exported have no caller inside ANEServices.
+That is consistent with §12's hypothesis: the `RtContext` object is constructed by the client of
+ANEServices (the ANE daemon, `aned`), not by the library. `aned` is not in the available
+artifacts (not in the dyld cache, and the rootfs available is an IPSW extraction with an
+encrypted AEA root dmg), so its vtable cannot be read.
+
+### 13.3 Slot +0x20 target and what `value` becomes
+
+Not resolved. Unchanged from §10/§12: `value` is the overflow-checked result of the U1
+arithmetic over two expression operands, passed as the third argument of the `RtContext`
+virtual call. No descriptor field, size, count or offset is proven for it.
+Grade for the callback: **UNMAPPED**.
+
+### 13.4 Did 113923 move?
+
+No. CVE-2026-113923 stays **SHAPE** (fix PROVEN both sides, OOB consumer unproven);
+CVE-2026-132465 remains the defensible floor. Searched surface for this retry: the ANEServices
+images via the zword MCP (symbols, xrefs, class facts), plus a prepared CLI index. Not searched:
+`aned` (unavailable) and runtime state.

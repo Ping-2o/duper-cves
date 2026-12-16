@@ -33,7 +33,7 @@ userspace side on **iOS 27.0 (24A435)**.
 ## 1. Binaries, tools, method
 
 - 27.0 rootfs (already extracted by the owner): `<firmware>/iPhone17,5_27.0_24A435_Restore/` → mounted read-only
-  `/Volumes/Rave24A435.V59OS` (base SystemOS) and `/Volumes/Rave24A435.V59SystemCryptex` (System cryptex).
+  `<rootfs-mount>` (base SystemOS) and `<rootfs-mount>` (System cryptex).
 - 27.0 dyld shared cache: `<firmware>/24A435__iPhone17,5/dyld_shared_cache_arm64e*` (4692 images, 77 subcaches).
 - 27.0 kernelcache: `<firmware>/24A435__iPhone17,5/kernelcache.release.iPhone17,5`.
 - Tools: `zword 0.2.2` (`dyld-cache callers/strings/xrefs`, `callers`, `decompile`,
@@ -44,13 +44,13 @@ Searches run:
 
 ```
 # every setter, whole OS
-rg -l --binary posix_spawnattr_set_launch_type_np /Volumes/Rave24A435.V59OS     -> 3 files
+rg -l --binary posix_spawnattr_set_launch_type_np <rootfs-mount>     -> 3 files
 zword dyld-cache <dsc> callers --image libsystem_kernel.dylib \
     --function 0x237f01ba4 --cross-image --max-images 4096                  -> 0 callers
 # every posix_spawn caller
 zword dyld-cache <dsc> callers --image libsystem_kernel.dylib \
     --function 0x237f03eb0 --cross-image --max-images 4096                  -> 39 + 7 callers
-rg -l --binary posix_spawn /Volumes/Rave24A435.V59OS                            -> 48 files
+rg -l --binary posix_spawn <rootfs-mount>                            -> 48 files
 ```
 
 `posix_spawnattr_set_launch_type_np` is at `0x237f01ba4` in `libsystem_kernel.dylib`
@@ -267,7 +267,7 @@ SYSTEM_SERVICE launch type. They are the app-reachable spawn surface, not the CV
 - Entitlement map from `codesign -d --entitlements -` (§4).
 - Session artifacts: `rootfs_posix_spawn_importers.txt`, `callers_posix_spawn_*.json`,
   `callers___posix_spawn_*.json`, `callers_launch_type.json` (all in
-  `/private/var/folders/bf/.../opencode/amfi_reach/`).
+  `<workdir>`).
 
 ---
 

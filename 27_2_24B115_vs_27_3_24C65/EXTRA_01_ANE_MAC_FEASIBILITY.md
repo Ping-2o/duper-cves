@@ -23,7 +23,7 @@ neither tile-region error string — the same pre-fix string inventory as the H1
 
 The bundle on disk is only a stub (`Contents/Info.plist`, `version.plist`, `_CodeSignature`); the
 executable lives in the boot kernel collection. Extracted from the KC decoded earlier
-(`/private/var/folders/bf/.../T/opencode/amfi_132369/kc_dec/kernelcache.decompressed`):
+(`<workdir>`):
 
 ```
 ipsw kernel extract kc_dec/kernelcache.decompressed com.apple.driver.AppleH11ANEInterface -o ane_mac
