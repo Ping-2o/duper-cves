@@ -152,6 +152,22 @@ README.md                        this file
   FINDINGS_11_remaining_parsers.md      SceneKit, RealityKit, CoreUI, BOM
 ```
 
+## Swarm analysis additions (December 2026)
+
+`SWARM_ANALYSIS/` adds a later agent-swarm pass over the same iPhone17,5 line (27.0 RC / 27.2 RC / 27.3), archived from the working tree with paths, team IDs and UUIDs redacted. It covers the M2Scaler compressed-plane path, AppleAVE2 CBP0, SPTM UAT/GMMU, Logging, SMB, IOSurfaceAccelerator, and cross-checks against advisory [150141](https://support.apple.com/en-us/150141), plus native macOS probes and remote `ipsw` extraction notes.
+
+**Everything in this folder is proven at the grade stated in each file.** The grades are deliberately not uniform (PROVEN / CONFIRMED / SHAPE / REFUTED) and every file keeps its own table and receipts.
+
+**There is no entry.** No app-reachable entry point to a kernel-memory primitive was established anywhere in it:
+
+- **M2Scaler / IOSurfaceAccelerator** - an app-controlled ordinary plane pitch is accepted while the allocation is not recomputed, the scaler programs that pitch and walks tile rows at `base + k*pitch`, and a controlled-content OOB write AND a verbatim OOB read across the DART guard into neighbouring surface mappings were proven on device. But mapper 0 carries only surface DMA mappings: no kernel memory is reachable.
+- **AppleAVE2 CBP0** - the overflow geometry is fully proven (32-bit `count*size`, 8-byte linear read-modify-write, source OOB at `P>=0x123`, accumulator overflow at `P>=0x481`), but the `size` half of the pair is never written by any app-reachable input, and the UCInfo surface cannot be reached cross-process.
+- **SPTM UAT/GMMU** - the race window is app-reachable (IOGPU/Metal, no entitlement), but stale-translation survival after a completed invalidation was NOT observed on device; the evidence leans to deferred teardown.
+- **Logging / SMB** - the 27.3 fixes do not map to the kernel logging core or to the iOS SMB stack.
+- **The one device-proven kernel bug** is the AppleAVE2 temporal-layer count panic (the CVE-2026-112705 family, also reproduced by an independent public PoC).
+
+Advisory entries that match this work: IOSurfaceAccelerator OOB write (CVE-2026-132377 / CVE-2026-145423) and AVEVideoEncoder OOB writes (CVE-2026-132490 / CVE-2026-145426).
+
 ## Method (so you can verify any claim)
 
 1. Obtain the iPhone17,5 builds you want to diff: iOS 27.0 RC (24A435), 27.2 RC (24B115) and
