@@ -168,6 +168,20 @@ README.md                        this file
 
 Advisory entries that match this work: IOSurfaceAccelerator OOB write (CVE-2026-132377 / CVE-2026-145423) and AVEVideoEncoder OOB writes (CVE-2026-132490 / CVE-2026-145426).
 
+## MobileBackup — CVE-2026-145459 (iOS 27.3.1, advisory 150281)
+
+`27_3_1_24C101_mobilebackup_145459/` covers the in-the-wild MobileBackup bug fixed in iOS 27.3.1
+("Processing a maliciously crafted SQLite database may lead to arbitrary code execution"):
+
+- 27.3 → 27.3.1 changes only `backupd`/`BackupAgent2`: a 5-path Messages-folder denylist
+  (`Library/MessagesMetaData`, `Library/SMS/{Attachments,Parts,StickerCache,Recents}`), leaving
+  app containers (`AppDomain-*`) SQLite-processed;
+- the SQLite library is unchanged (3.54.0, byte-identical, lacks the upstream 2026-12-18/19
+  VACUUM fixes): corrupt-schema SQL injection → R-Tree UAF in `sqlite3RunVacuum`'s `execSql`;
+- a crafted SQLite database crashes the device's own `libsqlite3` in an in-app self-test
+  (`EXC_BAD_ACCESS` at `0x28` in `rtreeRollback → sqlite3_finalize`); `backupd` reachability and
+  ACE are not yet demonstrated.
+
 ## Method (so you can verify any claim)
 
 1. Obtain the iPhone17,5 builds you want to diff: iOS 27.0 RC (24A435), 27.2 RC (24B115) and
